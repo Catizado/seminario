@@ -104,7 +104,7 @@ Asistente usado: Claude (Anthropic), modo chat; en la semana 6 también se usó 
 - **Decisión:** Aceptada
 - **Por qué:** se cubren particiones válidas e inválidas, límites y prioridades del contrato, sin tomar los resultados de ejecutar la implementación como oráculo.
 - **Verificación:** contrasté los casos y esperados escritos a mano con el README y la entrada 9; `pytest --collect-only -q` confirmó los IDs usados en el registro.
-- **Commit relacionado:** No disponible: la carpeta de trabajo no contiene metadatos Git.
+- **Commit relacionado:** Registro de pruebas Semana 7 (`67c835b`)
 
 ### Entrada 12
 
@@ -113,7 +113,7 @@ Asistente usado: Claude (Anthropic), modo chat; en la semana 6 también se usó 
 - **Decisión:** Aceptada
 - **Por qué:** las pruebas nuevas cubren los helpers, las reglas R1-R4, la prioridad de errores y el resultado completo de la salida.
 - **Verificación:** la suite completa ejecutó 48 pruebas y todas pasaron. También ejecuté seis mutaciones independientes; cada una hizo fallar al menos una prueba. `app/registrar_salida.py` quedó restaurado byte a byte.
-- **Commit relacionado:** No disponible: la carpeta de trabajo no contiene metadatos Git.
+- **Commit relacionado:** Pruebas parametrizadas de Semana 7 (`5d12f72`)
 
 ### Entrada 13
 
@@ -122,7 +122,7 @@ Asistente usado: Claude (Anthropic), modo chat; en la semana 6 también se usó 
 - **Decisión:** Aceptada
 - **Por qué:** los datos incluyen tildes y ñ, apóstrofo, nombre vacío, existencias cero y stock mínimo cero.
 - **Verificación:** `test_productos_sinteticos_conservan_resultados` usa el fixture para comprobar las salidas completas y el error de existencias insuficientes.
-- **Commit relacionado:** No disponible: la carpeta de trabajo no contiene metadatos Git.
+- **Commit relacionado:** Fixture de datos sintéticos de Semana 7 (`5d12f72`)
 
 ## Resumen
 
