@@ -97,11 +97,38 @@ Asistente usado: Claude (Anthropic), modo chat; en la semana 6 también se usó 
 - **Verificación:** `pytest` pasó después de cada cambio. Revisé el diff entre `main` y la rama: lo único que cambió en `tests/test_registrar_salida.py` es el formato de las líneas largas (E501, commit 9579a89), sin cambiar ningún `assert` ni valor.
 - **Commit relacionado:** Agrega docstrings (a35438c)
 
+### Entrada 11
+
+- **Fecha:** 2026-11-24
+- **Prompt o sugerencia:** diseñar pruebas para `_validar_producto`, `_validar_cantidad`, `_validar_existencias` y `registrar_salida`, usando solo el contrato de `README.md` y la entrada 9 de esta bitácora.
+- **Decisión:** Aceptada
+- **Por qué:** se cubren particiones válidas e inválidas, límites y prioridades del contrato, sin tomar los resultados de ejecutar la implementación como oráculo.
+- **Verificación:** contrasté los casos y esperados escritos a mano con el README y la entrada 9; `pytest --collect-only -q` confirmó los IDs usados en el registro.
+- **Commit relacionado:** No disponible: la carpeta de trabajo no contiene metadatos Git.
+
+### Entrada 12
+
+- **Fecha:** 2026-11-24
+- **Prompt o sugerencia:** generar pruebas parametrizadas en `tests/test_reglas_semana7.py` sin editar las pruebas existentes ni los archivos de `app/`.
+- **Decisión:** Aceptada
+- **Por qué:** las pruebas nuevas cubren los helpers, las reglas R1-R4, la prioridad de errores y el resultado completo de la salida.
+- **Verificación:** la suite completa ejecutó 48 pruebas y todas pasaron. También ejecuté seis mutaciones independientes; cada una hizo fallar al menos una prueba. `app/registrar_salida.py` quedó restaurado byte a byte.
+- **Commit relacionado:** No disponible: la carpeta de trabajo no contiene metadatos Git.
+
+### Entrada 13
+
+- **Fecha:** 2026-11-24
+- **Prompt o sugerencia:** crear el fixture `productos_sinteticos` con productos de una tienda de barrio colombiana, sin marcas ni personas reales, y esperados escritos manualmente.
+- **Decisión:** Aceptada
+- **Por qué:** los datos incluyen tildes y ñ, apóstrofo, nombre vacío, existencias cero y stock mínimo cero.
+- **Verificación:** `test_productos_sinteticos_conservan_resultados` usa el fixture para comprobar las salidas completas y el error de existencias insuficientes.
+- **Commit relacionado:** No disponible: la carpeta de trabajo no contiene metadatos Git.
+
 ## Resumen
 
 | Decisión | Cantidad |
 |---|---|
-| Aceptadas | 4 |
+| Aceptadas | 7 |
 | Aceptadas con cambios | 3 |
 | Rechazadas | 3 |
 
