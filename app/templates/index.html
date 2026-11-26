@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventario del minimercado</title>
+<style>
+:root { --fondo:#f6f7f9; --tarjeta:#fff; --texto:#1c2430; --suave:#5d6877; --borde:#dfe3e8;
+        --marca:#0f6e56; --alerta:#b42318; --alerta-fondo:#fdecea; --ok-fondo:#e6f4ef; }
+@media (prefers-color-scheme: dark) {
+  :root { --fondo:#12161b; --tarjeta:#1b2129; --texto:#e8ecf1; --suave:#9aa6b4; --borde:#2d3641;
+          --marca:#3fbf9b; --alerta:#ff8a80; --alerta-fondo:#3a1f1d; --ok-fondo:#17302a; } }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, "Segoe UI", sans-serif; background:var(--fondo); color:var(--texto); }
+main { max-width: 980px; margin: 0 auto; padding: 20px 16px 40px; }
+h1 { font-size: 1.5rem; margin: 0 0 4px; } .sub { color:var(--suave); margin:0 0 18px; }
+.panel { background:var(--tarjeta); border:1px solid var(--borde); border-radius:12px; padding:16px; margin-bottom:16px; }
+.msg { padding:10px 14px; border-radius:8px; margin-bottom:12px; }
+.msg.ok { background:var(--ok-fondo); } .msg.error { background:var(--alerta-fondo); color:var(--alerta); }
+form.fila { display:flex; flex-wrap:wrap; gap:8px; align-items:end; }
+label { display:flex; flex-direction:column; font-size:.8rem; color:var(--suave); gap:4px; }
+input { padding:8px 10px; border:1px solid var(--borde); border-radius:8px; background:var(--fondo); color:var(--texto); font-size:1rem; }
+button { padding:9px 14px; border:0; border-radius:8px; background:var(--marca); color:#fff; font-size:1rem; cursor:pointer; }
+.tabla { overflow-x:auto; } table { width:100%; border-collapse:collapse; }
+th, td { text-align:left; padding:9px 8px; border-bottom:1px solid var(--borde); }
+th { font-size:.8rem; color:var(--suave); font-weight:600; }
+.badge { padding:2px 8px; border-radius:999px; font-size:.75rem; background:var(--alerta-fondo); color:var(--alerta); }
+tr.bajo td:nth-child(2) { color:var(--alerta); font-weight:600; }
+td form { display:flex; gap:6px; } td input { width:80px; padding:6px 8px; }
+h2 { font-size:1.05rem; margin:0 0 10px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Inventario del minimercado</h1>
+  <p class="sub">{{ productos|length }} productos · {{ alertas }} por debajo del mínimo</p>
+
+  {% for categoria, texto in get_flashed_messages(with_categories=true) %}
+    <div class="msg {{ categoria }}">{{ texto }}</div>
+  {% endfor %}
+
+  <section class="panel">
+    <h2>Producto nuevo</h2>
+    <form class="fila" method="post" action="{{ url_for('nuevo_producto') }}">
+      <label>Nombre <input name="nombre" required></label>
+      <label>Existencias <input name="cantidad_actual" type="number" min="0" value="0" required></label>
+      <label>Stock mínimo <input name="stock_minimo" type="number" min="0" value="0" required></label>
+      <button>Agregar</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <form class="fila" method="get" action="{{ url_for('inicio') }}">
+      <label>Buscar producto <input name="q" value="{{ busqueda }}" placeholder="Ej: arroz"></label>
+      <button>Buscar</button>
+    </form>
+    <div class="tabla">
+      <table>
+        <thead><tr><th>Producto</th><th>Existencias</th><th>Mínimo</th><th>Estado</th><th>Registrar salida</th></tr></thead>
+        <tbody>
+        {% for p in productos %}
+          <tr class="{{ 'bajo' if p.bajo_minimo }}">
+            <td>{{ p.nombre }}</td><td>{{ p.cantidad_actual }}</td><td>{{ p.stock_minimo }}</td>
+            <td>{% if p.bajo_minimo %}<span class="badge">Bajo mínimo</span>{% else %}OK{% endif %}</td>
+            <td><form method="post" action="{{ url_for('salida') }}">
+              <input type="hidden" name="producto_id" value="{{ p.id }}">
+              <input name="cantidad" type="number" min="1" value="1" aria-label="Cantidad">
+              <button>Sacar</button></form></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5">No hay productos. Agrega el primero arriba.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Últimos movimientos</h2>
+    {% for m in movimientos %}
+      <div>{{ m.fecha }} · {{ m.nombre }} · {{ m.tipo }} de {{ m.cantidad }}</div>
+    {% else %}
+      <div class="sub">Todavía no hay movimientos.</div>
+    {% endfor %}
+  </section>
+</main>
+</body>
+</html>
