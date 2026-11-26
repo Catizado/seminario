@@ -56,7 +56,7 @@ h2 { font-size:1.05rem; margin:0 0 10px; }
     </form>
     <div class="tabla">
       <table>
-        <thead><tr><th>Producto</th><th>Existencias</th><th>Mínimo</th><th>Estado</th><th>Registrar salida</th></tr></thead>
+        <thead><tr><th>Producto</th><th>Existencias</th><th>Mínimo</th><th>Estado</th><th>Registrar movimiento</th></tr></thead>
         <tbody>
         {% for p in productos %}
           <tr class="{{ 'bajo' if p.bajo_minimo }}">
@@ -65,7 +65,12 @@ h2 { font-size:1.05rem; margin:0 0 10px; }
             <td><form method="post" action="{{ url_for('salida') }}">
               <input type="hidden" name="producto_id" value="{{ p.id }}">
               <input name="cantidad" type="number" min="1" value="1" aria-label="Cantidad">
-              <button>Sacar</button></form></td>
+              <button>Sacar</button></form>
+              <form method="post" action="{{ url_for('entrada') }}">
+                <input type="hidden" name="producto_id" value="{{ p.id }}">
+                <input name="cantidad" type="number" min="1" value="1" aria-label="Cantidad">
+                <button>Recibir</button>
+              </form></td>
           </tr>
         {% else %}
           <tr><td colspan="5">No hay productos. Agrega el primero arriba.</td></tr>

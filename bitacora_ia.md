@@ -124,12 +124,39 @@ Asistente usado: Claude (Anthropic), modo chat; en la semana 6 también se usó 
 - **Verificación:** `test_productos_sinteticos_conservan_resultados` usa el fixture para comprobar las salidas completas y el error de existencias insuficientes.
 - **Commit relacionado:** Fixture de datos sintéticos de Semana 7 (`5d12f72`)
 
+### Entrada 14
+
+- **Fecha:** 2026-11-26
+- **Prompt o sugerencia:** continuar desde los archivos de pantalla web local entregados en un ZIP, instalar Flask, ejecutar las pruebas y guardar una rama base con SQLite.
+- **Decisión:** Aceptada
+- **Por qué:** la pantalla usa Flask y SQLite local para consultar productos y guardar movimientos, sin cambiar el alcance de las funciones de negocio existentes.
+- **Verificación:** `python -m pip install -r requirements.txt` instaló Flask 3.1.3 y `pytest -v` pasó las 55 pruebas base.
+- **Commit relacionado:** Agrega pantalla web local con SQLite (`9bb7270`)
+
+### Entrada 15
+
+- **Fecha:** 2026-11-26
+- **Prompt o sugerencia:** añadir `registrar_entrada`, reutilizar los validadores de `registrar_salida`, persistir entradas en SQLite y probar particiones, límites, prioridad y resultado completo.
+- **Decisión:** Aceptada con cambios
+- **Por qué:** se siguió el oráculo indicado y se dejó registrada como pendiente de confirmación la propuesta de no establecer un tope máximo. Cuando producto y cantidad fallan, se conserva la prioridad explícita de `ProductoInvalidoError`.
+- **Verificación:** las pruebas parametrizadas parten de esperados manuales; la suite final y los IDs de casos están detallados en `registro_pruebas_entradas.md`.
+- **Commit relacionado:** Implementa entradas de mercancía y documenta sus pruebas (rama `entradas-mercancia`)
+
+### Entrada 16
+
+- **Fecha:** 2026-11-26
+- **Prompt o sugerencia:** agregar la ruta web `/entrada`, los formularios Recibir, pruebas de persistencia y errores, documentación y cuatro mutaciones controladas.
+- **Decisión:** Aceptada con cambios
+- **Por qué:** la ruta comparte los mensajes y patrones de la salida; las pruebas cubren también el producto bajo mínimo que deja de estarlo tras recibir una unidad.
+- **Verificación:** `pytest -q` detectó las cuatro mutaciones. Sus resultados y los IDs exactos están en `registro_pruebas_entradas.md`; cada mutación se restauró antes de continuar. La ejecución final de `pytest -v` pasó las 76 pruebas.
+- **Commit relacionado:** Implementa entradas de mercancía y documenta sus pruebas (rama `entradas-mercancia`)
+
 ## Resumen
 
 | Decisión | Cantidad |
 |---|---|
-| Aceptadas | 7 |
-| Aceptadas con cambios | 3 |
+| Aceptadas | 8 |
+| Aceptadas con cambios | 5 |
 | Rechazadas | 3 |
 
 ## Errores que atraparon las pruebas

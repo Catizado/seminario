@@ -2,13 +2,13 @@
 
 ## 1. Qué es
 
-Este repositorio contiene HU-04: la función Python `registrar_salida`, que
-calcula la salida de mercancía y el movimiento correspondiente sin modificar
-el producto original.
+Este repositorio contiene las funciones Python `registrar_salida` y
+`registrar_entrada`, además de una pantalla web local con Flask y SQLite para
+gestionar productos y persistir movimientos.
 
-El diseño completo del sistema con React, Node.js, MySQL y una API REST está
-previsto, pero todavía no existe en este repositorio. La función actual no
-conecta con una base de datos ni persiste movimientos.
+Las funciones de negocio calculan los movimientos sin modificar el producto
+original. La persistencia en SQLite está en `app/almacen.py` y la pantalla en
+`app/web.py`.
 
 ### Contrato de `registrar_salida`
 
@@ -29,10 +29,29 @@ def registrar_salida(producto: dict, cantidad: int) -> dict:
   `CantidadInvalidaError` si la cantidad no es un entero positivo; y
   `ExistenciasInsuficientesError` si la salida supera las existencias.
 
+### Contrato de `registrar_entrada`
+
+```python
+def registrar_entrada(producto: dict, cantidad: int) -> dict:
+    ...
+```
+
+- **Recibe:** un diccionario con `id` y `cantidad_actual`; las existencias
+  deben ser un entero no negativo distinto de `bool`. La cantidad debe ser un
+  entero positivo distinto de `bool`.
+- **Devuelve:** `producto` como copia con `cantidad_actual + cantidad` y los
+  demás campos intactos, junto con `movimiento` (`producto_id`,
+  `tipo: "entrada"` y `cantidad`).
+- **Errores:** `ProductoInvalidoError` si el producto no cumple la validación;
+  `CantidadInvalidaError` si la cantidad no es válida. Si ambos son inválidos,
+  prevalece `ProductoInvalidoError`.
+- **Tope de existencias:** la regla propuesta no establece un máximo; queda
+  pendiente de confirmación con el cliente.
+
 ## 2. Requisitos
 
 - Python 3.10 o superior.
-- pytest 9.2.0, fijado en `requirements.txt`.
+- pytest 9.2.0 y Flask 3.1.3, fijados en `requirements.txt`.
 
 ## 3. Instalación
 
@@ -57,7 +76,16 @@ python -m pip install -r requirements.txt
 
 ## 4. Ejecución
 
-La función se puede importar y ejecutar directamente; no inicia un servidor:
+Para iniciar la pantalla web local:
+
+```sh
+python -m app.web
+```
+
+Abre <http://127.0.0.1:5000> en el navegador. Los datos se guardan en
+`inventario.db` en el directorio del proyecto.
+
+Las funciones también se pueden importar y ejecutar directamente:
 
 ```sh
 python -c "from app.registrar_salida import registrar_salida; p={'id': 1, 'nombre': 'Arroz', 'cantidad_actual': 30, 'stock_minimo': 5}; print(registrar_salida(p, 5))"
@@ -68,29 +96,40 @@ python -c "from app.registrar_salida import registrar_salida; p={'id': 1, 'nombr
 Con el entorno virtual activado, ejecuta:
 
 ```sh
-pytest
+pytest -v
 ```
 
 ## 6. Estructura
 
 ```text
 app/
+  almacen.py
   errores.py
+  registrar_entrada.py
   registrar_salida.py
+  web.py
+  templates/
+    index.html
 tests/
+  conftest.py
   test_abuso_producto.py
+  test_registrar_entrada.py
   test_registrar_salida.py
+  test_reglas_semana7.py
+  test_web.py
 requirements.txt
 pytest.ini
 pyproject.toml
 .env.example
 .gitignore
 bitacora_ia.md
+registro_pruebas.md
+registro_pruebas_entradas.md
 README.md
 ```
 
-`.env.example` solo indica que actualmente el proyecto no usa secretos; la
-función no lee variables de entorno.
+`inventario.db` se crea localmente al iniciar la pantalla y está excluida de
+Git. `.env.example` solo indica que actualmente el proyecto no usa secretos.
 
 ## 7. Uso de IA
 

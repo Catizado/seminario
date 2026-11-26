@@ -54,6 +54,22 @@ def create_app(ruta_db="inventario.db"):
             flash("Revisa el producto: nombre obligatorio y cantidades enteras desde 0.", "error")
         return redirect(url_for("inicio"))
 
+    @app.post("/entrada")
+    def entrada():
+        try:
+            resultado = almacen.entrada_de_producto(
+                conexion(),
+                _entero(request.form.get("producto_id")),
+                _entero(request.form.get("cantidad")),
+            )
+            quedan = resultado["producto"]["cantidad_actual"]
+            flash(f"Entrada registrada. Ahora hay {quedan} unidades.", "ok")
+        except CantidadInvalidaError:
+            flash("La cantidad debe ser un entero mayor que cero.", "error")
+        except ProductoInvalidoError:
+            flash("El producto no existe o no es válido.", "error")
+        return redirect(url_for("inicio"))
+
     @app.post("/salida")
     def salida():
         try:

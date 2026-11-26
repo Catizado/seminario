@@ -1,7 +1,8 @@
-"""Persistencia en SQLite. La regla de la salida sigue siendo registrar_salida."""
+"""Persistencia del inventario y sus movimientos en SQLite."""
 import sqlite3
 
 from app.errores import ProductoInvalidoError
+from app.registrar_entrada import registrar_entrada
 from app.registrar_salida import registrar_salida
 
 ESQUEMA = """
@@ -66,6 +67,24 @@ def salida_de_producto(conexion, producto_id, cantidad):
     if fila is None:
         raise ProductoInvalidoError()
     resultado = registrar_salida(dict(fila), cantidad)
+    with conexion:
+        conexion.execute(
+            "UPDATE productos SET cantidad_actual = ? WHERE id = ?",
+            (resultado["producto"]["cantidad_actual"], producto_id),
+        )
+        conexion.execute(
+            "INSERT INTO movimientos (producto_id, tipo, cantidad) VALUES (?, ?, ?)",
+            (producto_id, resultado["movimiento"]["tipo"], cantidad),
+        )
+    return resultado
+
+
+def entrada_de_producto(conexion, producto_id, cantidad):
+    """Aplica registrar_entrada al producto guardado y persiste todo en una transacción."""
+    fila = conexion.execute("SELECT * FROM productos WHERE id = ?", (producto_id,)).fetchone()
+    if fila is None:
+        raise ProductoInvalidoError()
+    resultado = registrar_entrada(dict(fila), cantidad)
     with conexion:
         conexion.execute(
             "UPDATE productos SET cantidad_actual = ? WHERE id = ?",
