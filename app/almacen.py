@@ -28,7 +28,8 @@ def conectar(ruta):
     conexion = sqlite3.connect(ruta)
     conexion.row_factory = sqlite3.Row
     conexion.executescript(ESQUEMA)
-    columnas = {fila["name"] for fila in conexion.execute("PRAGMA table_info(productos)")}
+    info = conexion.execute("PRAGMA table_info(productos)")
+    columnas = {fila["name"] for fila in info}
     with conexion:
         if "activo" not in columnas:
             conexion.execute(
@@ -52,7 +53,9 @@ def _validar_nombre(nombre):
 
 
 def _obtener_producto(conexion, producto_id):
-    fila = conexion.execute("SELECT * FROM productos WHERE id = ?", (producto_id,)).fetchone()
+    fila = conexion.execute(
+        "SELECT * FROM productos WHERE id = ?", (producto_id,)
+    ).fetchone()
     if fila is None:
         raise ProductoInvalidoError()
     return dict(fila)
@@ -84,7 +87,8 @@ def editar_producto(conexion, producto_id, nombre, stock_minimo, precio):
     _obtener_producto(conexion, producto_id)
     with conexion:
         conexion.execute(
-            "UPDATE productos SET nombre = ?, stock_minimo = ?, precio = ? WHERE id = ?",
+            "UPDATE productos "
+            "SET nombre = ?, stock_minimo = ?, precio = ? WHERE id = ?",
             (nombre_limpio, stock_minimo, precio, producto_id),
         )
 
@@ -110,12 +114,17 @@ def reactivar_producto(conexion, producto_id):
 
 def listar_productos(conexion, busqueda="", incluir_inactivos=False):
     patron = f"%{busqueda.strip()}%"
-    filtro_activo = "" if incluir_inactivos else "AND activo = 1 "
-    filas = conexion.execute(
-        f"SELECT * FROM productos WHERE nombre LIKE ? {filtro_activo}"
-        "ORDER BY nombre COLLATE NOCASE",
-        (patron,),
-    ).fetchall()
+    if incluir_inactivos:
+        consulta = (
+            "SELECT * FROM productos WHERE nombre LIKE ? "
+            "ORDER BY nombre COLLATE NOCASE"
+        )
+    else:
+        consulta = (
+            "SELECT * FROM productos WHERE nombre LIKE ? AND activo = 1 "
+            "ORDER BY nombre COLLATE NOCASE"
+        )
+    filas = conexion.execute(consulta, (patron,)).fetchall()
     return [dict(fila) for fila in filas]
 
 
@@ -142,12 +151,12 @@ def _registrar_movimiento(conexion, producto_id, cantidad, aplicar_regla):
 
 
 def salida_de_producto(conexion, producto_id, cantidad):
-    """Aplica registrar_salida al producto guardado y persiste todo en una transacción."""
+    """Aplica registrar_salida al producto guardado y persiste todo."""
     return _registrar_movimiento(conexion, producto_id, cantidad, registrar_salida)
 
 
 def entrada_de_producto(conexion, producto_id, cantidad):
-    """Aplica registrar_entrada al producto guardado y persiste todo en una transacción."""
+    """Aplica registrar_entrada al producto guardado y persiste todo."""
     return _registrar_movimiento(conexion, producto_id, cantidad, registrar_entrada)
 
 

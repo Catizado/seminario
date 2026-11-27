@@ -1,4 +1,7 @@
 """Pantalla web local del inventario. Ejecutar: python -m app.web"""
+import os
+import secrets
+
 from flask import Flask, flash, redirect, render_template, request, url_for
 
 from app import almacen
@@ -19,7 +22,8 @@ def _entero(texto):
 
 def create_app(ruta_db="inventario.db"):
     app = Flask(__name__)
-    app.config["SECRET_KEY"] = "local-sin-secretos"  # solo para mensajes flash locales
+    # Solo firma los mensajes flash locales; si no hay variable, se genera una.
+    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or secrets.token_hex(16)
     app.config["RUTA_DB"] = ruta_db
 
     @app.template_filter("pesos")
@@ -60,7 +64,10 @@ def create_app(ruta_db="inventario.db"):
             )
             flash("Producto creado.", "ok")
         except ProductoInvalidoError:
-            flash("Revisa el producto: nombre obligatorio y cantidades enteras desde 0.", "error")
+            flash(
+                "Revisa el producto: nombre obligatorio y cantidades enteras desde 0.",
+                "error",
+            )
         return redirect(url_for("inicio"))
 
     @app.post("/producto/<int:producto_id>/editar")
@@ -76,7 +83,8 @@ def create_app(ruta_db="inventario.db"):
             flash("Producto actualizado.", "ok")
         except ProductoInvalidoError:
             flash(
-                "Revisa el producto: nombre obligatorio, mínimo y precio enteros desde 0.",
+                "Revisa el producto: nombre obligatorio, mínimo y precio "
+                "enteros desde 0.",
                 "error",
             )
         return redirect(url_for("inicio"))
