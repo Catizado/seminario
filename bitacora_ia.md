@@ -151,12 +151,48 @@ Asistente usado: Claude (Anthropic), modo chat; en la semana 6 también se usó 
 - **Verificación:** `pytest -q` detectó las cuatro mutaciones. Sus resultados y los IDs exactos están en `registro_pruebas_entradas.md`; cada mutación se restauró antes de continuar. La ejecución final de `pytest -v` pasó las 76 pruebas.
 - **Commit relacionado:** Implementa entradas de mercancía y documenta sus pruebas (rama `entradas-mercancia`)
 
+### Entrada 17
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:** corregir tres detalles de pantalla: hora local con `datetime(m.fecha, 'localtime')` en `app/almacen.py`, una sola casilla de cantidad por fila con `formaction` a `/salida` y `/entrada` en `app/templates/index.html`, y plural correcto (`"1 producto"` frente a `"N productos"`). Al aplicar el plural fallaría `test_producto_en_minimo_deja_de_marcarse_al_recibir_una_unidad` porque esperaba `"1 productos · 0 por debajo del mínimo"`.
+- **Decisión:** Aceptada con cambios
+- **Por qué:** la IA se detuvo y reportó el conflicto antes de tocar pruebas existentes; autoricé cambiar únicamente la línea 115 de `tests/test_web.py` a `"1 producto · 0 por debajo del mínimo"` porque el esperado anterior reproducía un error de plural y no una regla del cliente.
+- **Verificación:** se verificó con búsqueda en el repositorio que ninguna otra aserción usaba `"1 productos"` y `pytest -q` pasó las 80 pruebas (76 previas más las nuevas de plural y casilla única).
+- **Commit relacionado:** Corrige hora local, casilla única y plural (`66a6184`, rama `correcciones-pantalla`)
+
+### Entrada 18
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:** agregar en `app/almacen.py` las columnas `activo` y `precio` con migración segura vía `PRAGMA table_info` y `ALTER TABLE`, `crear_producto(precio=0)`, `editar_producto` sin tocar existencias, `desactivar_producto` / `reactivar_producto` sin borrar filas ni historial, `listar_productos(incluir_inactivos=False)` y rechazo de inactivos en entradas/salidas, junto con `tests/test_edicion_productos.py`.
+- **Decisión:** Aceptada
+- **Por qué:** mantiene compatibilidad con bases creadas con el esquema anterior conservando sus datos con `activo=1` y `precio=0`, e impide movimientos sobre productos ocultados.
+- **Verificación:** `pytest -q` pasó las 99 pruebas, incluyendo los 19 casos nuevos en `tests/test_edicion_productos.py` y la migración sobre una base de prueba con esquema viejo.
+- **Commit relacionado:** Agrega precio, editar y desactivar productos (`5d40bb5`, rama `edicion-precios`)
+
+### Entrada 19
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:** ampliar `app/web.py` (precio al crear, `/producto/<id>/editar`, `/producto/<id>/estado`, `?ver_desactivados=1`), rediseñar `app/templates/index.html` (estilo minimercado, formato `"$ 12.500"`, tarjetas de resumen, `<details>` para editar, `confirm()` en Eliminar y filtro Ver desactivados) y agregar 3 pruebas nuevas en `tests/test_web.py`. Tras el rediseño fallaron 5 pruebas existentes (2 por duplicarse el texto `"Bajo mínimo"` en la tarjeta superior, 2 por buscar `"Arroz</td><td>5</td>"` sin la celda de precio y 1 por contar `<form` en lugar de `name="cantidad"`).
+- **Decisión:** Aceptada con cambios
+- **Por qué:** la IA reportó las 5 fallas sin tocar las pruebas. Se resolvieron 2 cambiando el HTML (renombrar la tarjeta superior a `"Por reponer"`) y autoricé actualizar solo las 3 aserciones estructurales en `tests/test_web.py` porque medían formato HTML y no reglas de negocio (conservando el esperado de existencias `5` y los `formaction`).
+- **Verificación:** `pytest -v tests/test_web.py` pasó 18 de 18, `pytest -q` pasó las 102 pruebas y probé la pantalla manualmente en el navegador (`http://127.0.0.1:5000`).
+- **Commit relacionado:** Pantalla con precios, edición y diseño de minimercado (`5863df9`, rama `edicion-precios`)
+
+### Entrada 20
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:** crear `app/demo.py` (`cargar_demo` con 10 productos genéricos de tienda de barrio, 3 con existencias `<= mínimo`, sin duplicar si la tabla tiene filas) con `tests/test_demo.py`, y actualizar `README.md` con reglas, estructura y desviación técnica (React + Node + MySQL → Python + Flask + SQLite).
+- **Decisión:** Aceptada
+- **Por qué:** permite demostrar la app sin internet con datos realistas y deja documentadas la estructura real y la elección tecnológica.
+- **Verificación:** `pytest -v tests/test_demo.py` pasó 2 de 2 pruebas (carga inicial y no duplicación) y `pytest -q` pasó las 104 pruebas del proyecto.
+- **Commit relacionado:** En rama `edicion-precios` (pendiente de commit al redactar la entrada)
+
 ## Resumen
 
 | Decisión | Cantidad |
 |---|---|
-| Aceptadas | 8 |
-| Aceptadas con cambios | 5 |
+| Aceptadas | 10 |
+| Aceptadas con cambios | 7 |
 | Rechazadas | 3 |
 
 ## Errores que atraparon las pruebas

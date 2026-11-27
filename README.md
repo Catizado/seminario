@@ -48,6 +48,23 @@ def registrar_entrada(producto: dict, cantidad: int) -> dict:
 - **Tope de existencias:** la regla propuesta no establece un máximo; queda
   pendiente de confirmación con el cliente.
 
+### Reglas de edición y desactivación (`app/almacen.py`)
+
+- **Precio en pesos colombianos:** `crear_producto` recibe `precio=0` como parámetro
+  opcional (entero >= 0, distinto de `bool`). En pantalla se muestra en formato
+  colombiano (`$ 12.500`).
+- **Edición (`editar_producto`):** valida que `nombre` no sea vacío (se recorta) y
+  que `stock_minimo` y `precio` sean enteros >= 0 distintos de `bool`; si falla o
+  el producto no existe lanza `ProductoInvalidoError`. Las existencias
+  (`cantidad_actual`) nunca se modifican al editar.
+- **Desactivación y reactivación (`desactivar_producto` / `reactivar_producto`):**
+  "Eliminar" en la pantalla oculta el producto (`activo = 0`) sin borrar ninguna
+  fila ni su historial en `movimientos`. `listar_productos` oculta los inactivos por
+  defecto (`incluir_inactivos=False`), y tanto `salida_de_producto` como
+  `entrada_de_producto` rechazan productos inactivos con `ProductoInvalidoError`.
+- **Migración automática:** `conectar` agrega las columnas `activo` y `precio` con
+  `ALTER TABLE` si abre una base antigua, conservando los datos previos.
+
 ## 2. Requisitos
 
 - Python 3.10 o superior.
@@ -85,6 +102,12 @@ python -m app.web
 Abre <http://127.0.0.1:5000> en el navegador. Los datos se guardan en
 `inventario.db` en el directorio del proyecto.
 
+Para cargar 10 productos de demostración (solo si la tabla está vacía):
+
+```sh
+python -m app.demo
+```
+
 Las funciones también se pueden importar y ejecutar directamente:
 
 ```sh
@@ -99,11 +122,14 @@ Con el entorno virtual activado, ejecuta:
 pytest -v
 ```
 
+Actualmente pasan 104 pruebas (`pytest -q`).
+
 ## 6. Estructura
 
 ```text
 app/
   almacen.py
+  demo.py
   errores.py
   registrar_entrada.py
   registrar_salida.py
@@ -111,8 +137,11 @@ app/
   templates/
     index.html
 tests/
+  __init__.py
   conftest.py
   test_abuso_producto.py
+  test_demo.py
+  test_edicion_productos.py
   test_registrar_entrada.py
   test_registrar_salida.py
   test_reglas_semana7.py
@@ -131,12 +160,18 @@ README.md
 `inventario.db` se crea localmente al iniciar la pantalla y está excluida de
 Git. `.env.example` solo indica que actualmente el proyecto no usa secretos.
 
-## 7. Uso de IA
+## 7. Desviación técnica
+
+El diseño previsto originalmente era **React + Node + MySQL**; se implementó con
+**Python + Flask + SQLite** por ajustarse a un PC de 4 GB de RAM, sin conexión a
+internet estable y con un solo desarrollador.
+
+## 8. Uso de IA
 
 Las interacciones y decisiones de uso de IA están registradas en
 `bitacora_ia.md`.
 
-## 8. Autor y licencia
+## 9. Autor y licencia
 
 - **Autor:** Emanuel Catizado Artunduaga.
 - **Institución:** Fundación Escuela Tecnológica de Neiva.
