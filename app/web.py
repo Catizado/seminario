@@ -22,14 +22,21 @@ def create_app(ruta_db="inventario.db"):
     app.config["SECRET_KEY"] = "local-sin-secretos"  # solo para mensajes flash locales
     app.config["RUTA_DB"] = ruta_db
 
+    @app.template_filter("pesos")
+    def formato_pesos(valor):
+        return f"$ {int(valor or 0):,}".replace(",", ".")
+
     def conexion():
         return almacen.conectar(app.config["RUTA_DB"])
 
     @app.get("/")
     def inicio():
         busqueda = request.args.get("q", "")
+        ver_desactivados = request.args.get("ver_desactivados") == "1"
         con = conexion()
-        productos = almacen.listar_productos(con, busqueda)
+        productos = almacen.listar_productos(
+            con, busqueda, incluir_inactivos=ver_desactivados
+        )
         for p in productos:
             p["bajo_minimo"] = almacen.esta_bajo_minimo(p)
         return render_template(
@@ -37,6 +44,7 @@ def create_app(ruta_db="inventario.db"):
             productos=productos,
             movimientos=almacen.ultimos_movimientos(con),
             busqueda=busqueda,
+            ver_desactivados=ver_desactivados,
             alertas=sum(p["bajo_minimo"] for p in productos),
         )
 
@@ -48,10 +56,45 @@ def create_app(ruta_db="inventario.db"):
                 request.form.get("nombre", ""),
                 _entero(request.form.get("cantidad_actual")),
                 _entero(request.form.get("stock_minimo")),
+                _entero(request.form.get("precio", "0")),
             )
             flash("Producto creado.", "ok")
         except ProductoInvalidoError:
             flash("Revisa el producto: nombre obligatorio y cantidades enteras desde 0.", "error")
+        return redirect(url_for("inicio"))
+
+    @app.post("/producto/<int:producto_id>/editar")
+    def editar(producto_id):
+        try:
+            almacen.editar_producto(
+                conexion(),
+                producto_id,
+                request.form.get("nombre", ""),
+                _entero(request.form.get("stock_minimo")),
+                _entero(request.form.get("precio")),
+            )
+            flash("Producto actualizado.", "ok")
+        except ProductoInvalidoError:
+            flash(
+                "Revisa el producto: nombre obligatorio, mínimo y precio enteros desde 0.",
+                "error",
+            )
+        return redirect(url_for("inicio"))
+
+    @app.post("/producto/<int:producto_id>/estado")
+    def cambiar_estado(producto_id):
+        accion = request.form.get("accion", "")
+        try:
+            if accion == "desactivar":
+                almacen.desactivar_producto(conexion(), producto_id)
+                flash("Producto ocultado. Su historial se conserva.", "ok")
+            elif accion == "reactivar":
+                almacen.reactivar_producto(conexion(), producto_id)
+                flash("Producto reactivado.", "ok")
+            else:
+                flash("Acción no válida para el producto.", "error")
+        except ProductoInvalidoError:
+            flash("El producto no existe o no es válido.", "error")
         return redirect(url_for("inicio"))
 
     @app.post("/entrada")

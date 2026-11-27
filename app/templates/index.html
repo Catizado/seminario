@@ -3,48 +3,118 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Inventario del minimercado</title>
+<title>🛒 Mi Minimercado</title>
 <style>
-:root { --fondo:#f6f7f9; --tarjeta:#fff; --texto:#1c2430; --suave:#5d6877; --borde:#dfe3e8;
-        --marca:#0f6e56; --alerta:#b42318; --alerta-fondo:#fdecea; --ok-fondo:#e6f4ef; }
+:root {
+  --fondo:#fbf8ef; --tarjeta:#ffffff; --texto:#1e2923; --suave:#5f6c64; --borde:#e6dfc8;
+  --marca:#1f7a4c; --marca-oscura:#165b38; --acento:#f4b400; --acento-suave:#fff6d6;
+  --alerta:#b42318; --alerta-fondo:#fdecea; --ok:#166534; --ok-fondo:#e7f6ec;
+  --sombra:0 4px 14px rgba(31, 45, 36, .06);
+}
 @media (prefers-color-scheme: dark) {
-  :root { --fondo:#12161b; --tarjeta:#1b2129; --texto:#e8ecf1; --suave:#9aa6b4; --borde:#2d3641;
-          --marca:#3fbf9b; --alerta:#ff8a80; --alerta-fondo:#3a1f1d; --ok-fondo:#17302a; } }
+  :root {
+    --fondo:#121814; --tarjeta:#1a221d; --texto:#edf2ee; --suave:#9fb0a5; --borde:#2b3830;
+    --marca:#39a96b; --marca-oscura:#2c8855; --acento:#f5c443; --acento-suave:#2c2716;
+    --alerta:#ff8a80; --alerta-fondo:#3b1e1c; --ok:#6ee7a0; --ok-fondo:#183324;
+    --sombra:0 4px 14px rgba(0, 0, 0, .3);
+  }
+}
 * { box-sizing: border-box; }
 body { margin:0; font-family: system-ui, "Segoe UI", sans-serif; background:var(--fondo); color:var(--texto); }
-main { max-width: 980px; margin: 0 auto; padding: 20px 16px 40px; }
-h1 { font-size: 1.5rem; margin: 0 0 4px; } .sub { color:var(--suave); margin:0 0 18px; }
-.panel { background:var(--tarjeta); border:1px solid var(--borde); border-radius:12px; padding:16px; margin-bottom:16px; }
-.msg { padding:10px 14px; border-radius:8px; margin-bottom:12px; }
-.msg.ok { background:var(--ok-fondo); } .msg.error { background:var(--alerta-fondo); color:var(--alerta); }
-form.fila { display:flex; flex-wrap:wrap; gap:8px; align-items:end; }
-label { display:flex; flex-direction:column; font-size:.8rem; color:var(--suave); gap:4px; }
-input { padding:8px 10px; border:1px solid var(--borde); border-radius:8px; background:var(--fondo); color:var(--texto); font-size:1rem; }
-button { padding:9px 14px; border:0; border-radius:8px; background:var(--marca); color:#fff; font-size:1rem; cursor:pointer; }
-.tabla { overflow-x:auto; } table { width:100%; border-collapse:collapse; }
-th, td { text-align:left; padding:9px 8px; border-bottom:1px solid var(--borde); }
-th { font-size:.8rem; color:var(--suave); font-weight:600; }
-.badge { padding:2px 8px; border-radius:999px; font-size:.75rem; background:var(--alerta-fondo); color:var(--alerta); }
-tr.bajo td:nth-child(2) { color:var(--alerta); font-weight:600; }
-td form { display:flex; gap:6px; } td input { width:80px; padding:6px 8px; }
+main { max-width: 1080px; margin: 0 auto; padding: 20px 16px 40px; }
+header.encabezado {
+  background: linear-gradient(135deg, var(--acento-suave), var(--tarjeta));
+  border:1px solid var(--borde); border-radius:16px; padding:18px 20px; margin-bottom:16px;
+  box-shadow: var(--sombra);
+}
+h1 { font-size: 1.6rem; margin: 0 0 4px; }
+.subtitulo { color:var(--suave); margin:0 0 4px; font-weight:500; }
+.sub { color:var(--suave); margin:0; font-size:.92rem; }
+.resumen { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:12px; margin-bottom:16px; }
+.tarjeta-resumen {
+  background:var(--tarjeta); border:1px solid var(--borde); border-radius:14px;
+  padding:14px 16px; box-shadow: var(--sombra); display:flex; align-items:center; justify-content:space-between;
+}
+.tarjeta-resumen .numero { font-size:1.6rem; font-weight:700; color:var(--marca); }
+.tarjeta-resumen.alerta-card .numero { color:var(--alerta); }
+.tarjeta-resumen .etiqueta { color:var(--suave); font-size:.9rem; font-weight:600; }
+.panel { background:var(--tarjeta); border:1px solid var(--borde); border-radius:16px; padding:16px; margin-bottom:16px; box-shadow: var(--sombra); }
+.msg { padding:10px 14px; border-radius:10px; margin-bottom:12px; font-weight:500; }
+.msg.ok { background:var(--ok-fondo); color:var(--ok); }
+.msg.error { background:var(--alerta-fondo); color:var(--alerta); }
+form.fila { display:flex; flex-wrap:wrap; gap:10px; align-items:end; margin-bottom:12px; }
+label { display:flex; flex-direction:column; font-size:.82rem; color:var(--suave); gap:4px; }
+label.check { flex-direction:row; align-items:center; gap:6px; padding:8px 4px; font-size:.9rem; color:var(--texto); cursor:pointer; }
+input { padding:8px 10px; border:1px solid var(--borde); border-radius:10px; background:var(--fondo); color:var(--texto); font-size:.95rem; }
+input[type="checkbox"] { width:16px; height:16px; accent-color:var(--marca); }
+button {
+  padding:8px 14px; border:0; border-radius:10px; background:var(--marca); color:#fff;
+  font-size:.92rem; font-weight:600; cursor:pointer;
+}
+button:hover { background:var(--marca-oscura); }
+button.btn-sec { background:var(--acento); color:#1e2923; }
+button.btn-peligro { background:var(--alerta-fondo); color:var(--alerta); border:1px solid var(--borde); }
+.tabla { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; }
+th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--borde); vertical-align:top; }
+th { font-size:.8rem; color:var(--suave); font-weight:600; text-transform:uppercase; letter-spacing:.02em; }
+.badge { display:inline-block; padding:3px 9px; border-radius:999px; font-size:.76rem; font-weight:600; }
+.badge-ok { background:var(--ok-fondo); color:var(--ok); }
+.badge-alerta { background:var(--alerta-fondo); color:var(--alerta); }
+.badge-inactivo { background:var(--borde); color:var(--suave); }
+tr.bajo td:nth-child(3) { color:var(--alerta); font-weight:700; }
+tr.inactivo { opacity:.55; }
+.acciones { display:flex; flex-wrap:wrap; gap:6px; align-items:flex-start; }
+.acciones form.mov { display:flex; gap:6px; align-items:center; }
+.acciones input[name="cantidad"] { width:72px; padding:6px 8px; }
+details.editar summary {
+  list-style:none; padding:8px 12px; border-radius:10px; border:1px solid var(--borde);
+  background:var(--fondo); font-size:.88rem; font-weight:600; cursor:pointer;
+}
+details.editar[open] form {
+  display:flex; flex-wrap:wrap; gap:8px; align-items:end; margin-top:8px; padding:10px;
+  border:1px solid var(--borde); border-radius:12px; background:var(--fondo);
+}
 h2 { font-size:1.05rem; margin:0 0 10px; }
+.movimiento { padding:6px 0; border-bottom:1px dashed var(--borde); font-size:.92rem; }
+.movimiento:last-child { border-bottom:0; }
+@media (max-width: 640px) {
+  .resumen { grid-template-columns: 1fr; }
+  form.fila label { width:100%; }
+  form.fila button { width:100%; }
+}
 </style>
 </head>
 <body>
 <main>
-  <h1>Inventario del minimercado</h1>
-  <p class="sub">{{ productos|length }} {{ 'producto' if productos|length == 1 else 'productos' }} · {{ alertas }} por debajo del mínimo</p>
+  <header class="encabezado">
+    <h1>🛒 Mi Minimercado</h1>
+    <p class="subtitulo">Control de inventario</p>
+    <p class="sub">{{ productos|length }} {{ 'producto' if productos|length == 1 else 'productos' }} · {{ alertas }} por debajo del mínimo</p>
+  </header>
+
+  <section class="resumen">
+    <div class="tarjeta-resumen">
+      <span class="etiqueta">🧺 {{ 'Producto' if productos|length == 1 else 'Productos' }}</span>
+      <span class="numero">{{ productos|length }}</span>
+    </div>
+    <div class="tarjeta-resumen alerta-card">
+      <span class="etiqueta">⚠️ Por reponer</span>
+      <span class="numero">{{ alertas }}</span>
+    </div>
+  </section>
 
   {% for categoria, texto in get_flashed_messages(with_categories=true) %}
     <div class="msg {{ categoria }}">{{ texto }}</div>
   {% endfor %}
 
   <section class="panel">
-    <h2>Producto nuevo</h2>
+    <h2>➕ Producto nuevo</h2>
     <form class="fila" method="post" action="{{ url_for('nuevo_producto') }}">
       <label>Nombre <input name="nombre" required></label>
       <label>Existencias <input name="cantidad_actual" type="number" min="0" value="0" required></label>
       <label>Stock mínimo <input name="stock_minimo" type="number" min="0" value="0" required></label>
+      <label>Precio (COP) <input name="precio" type="number" min="0" value="0" required></label>
       <button>Agregar</button>
     </form>
   </section>
@@ -52,25 +122,66 @@ h2 { font-size:1.05rem; margin:0 0 10px; }
   <section class="panel">
     <form class="fila" method="get" action="{{ url_for('inicio') }}">
       <label>Buscar producto <input name="q" value="{{ busqueda }}" placeholder="Ej: arroz"></label>
+      <label class="check">
+        <input type="checkbox" name="ver_desactivados" value="1" {% if ver_desactivados %}checked{% endif %} onchange="this.form.submit()">
+        Ver desactivados
+      </label>
       <button>Buscar</button>
     </form>
     <div class="tabla">
       <table>
-        <thead><tr><th>Producto</th><th>Existencias</th><th>Mínimo</th><th>Estado</th><th>Registrar movimiento</th></tr></thead>
+        <thead>
+          <tr><th>Producto</th><th>Precio</th><th>Existencias</th><th>Mínimo</th><th>Estado</th><th>Acciones</th></tr>
+        </thead>
         <tbody>
         {% for p in productos %}
-          <tr class="{{ 'bajo' if p.bajo_minimo }}">
-            <td>{{ p.nombre }}</td><td>{{ p.cantidad_actual }}</td><td>{{ p.stock_minimo }}</td>
-            <td>{% if p.bajo_minimo %}<span class="badge">Bajo mínimo</span>{% else %}OK{% endif %}</td>
-            <td><form method="post" action="{{ url_for('salida') }}">
-              <input type="hidden" name="producto_id" value="{{ p.id }}">
-              <input name="cantidad" type="number" min="1" value="1" aria-label="Cantidad">
-              <button formaction="{{ url_for('salida') }}">Sacar</button>
-              <button formaction="{{ url_for('entrada') }}">Recibir</button>
-            </form></td>
+          <tr class="{{ 'bajo' if p.bajo_minimo and p.activo }}{{ ' inactivo' if not p.activo }}">
+            <td>{{ p.nombre }}</td>
+            <td>{{ p.precio|pesos }}</td>
+            <td>{{ p.cantidad_actual }}</td>
+            <td>{{ p.stock_minimo }}</td>
+            <td>
+              {% if not p.activo %}
+                <span class="badge badge-inactivo">Inactivo</span>
+              {% elif p.bajo_minimo %}
+                <span class="badge badge-alerta">Bajo mínimo</span>
+              {% else %}
+                <span class="badge badge-ok">OK</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="acciones">
+                {% if p.activo %}
+                  <form class="mov" method="post" action="{{ url_for('salida') }}">
+                    <input type="hidden" name="producto_id" value="{{ p.id }}">
+                    <input name="cantidad" type="number" min="1" value="1" aria-label="Cantidad">
+                    <button formaction="{{ url_for('salida') }}">Sacar</button>
+                    <button formaction="{{ url_for('entrada') }}" class="btn-sec">Recibir</button>
+                  </form>
+                  <details class="editar">
+                    <summary>Editar</summary>
+                    <form method="post" action="{{ url_for('editar', producto_id=p.id) }}">
+                      <label>Nombre <input name="nombre" value="{{ p.nombre }}" required></label>
+                      <label>Mínimo <input name="stock_minimo" type="number" min="0" value="{{ p.stock_minimo }}" required></label>
+                      <label>Precio <input name="precio" type="number" min="0" value="{{ p.precio }}" required></label>
+                      <button>Guardar</button>
+                    </form>
+                  </details>
+                  <form method="post" action="{{ url_for('cambiar_estado', producto_id=p.id) }}" onsubmit="return confirm('Se ocultará el producto y se conserva su historial')">
+                    <input type="hidden" name="accion" value="desactivar">
+                    <button class="btn-peligro">Eliminar</button>
+                  </form>
+                {% else %}
+                  <form method="post" action="{{ url_for('cambiar_estado', producto_id=p.id) }}">
+                    <input type="hidden" name="accion" value="reactivar">
+                    <button class="btn-sec">Reactivar</button>
+                  </form>
+                {% endif %}
+              </div>
+            </td>
           </tr>
         {% else %}
-          <tr><td colspan="5">No hay productos. Agrega el primero arriba.</td></tr>
+          <tr><td colspan="6">No hay productos. Agrega el primero arriba.</td></tr>
         {% endfor %}
         </tbody>
       </table>
@@ -78,9 +189,9 @@ h2 { font-size:1.05rem; margin:0 0 10px; }
   </section>
 
   <section class="panel">
-    <h2>Últimos movimientos</h2>
+    <h2>🕒 Últimos movimientos</h2>
     {% for m in movimientos %}
-      <div>{{ m.fecha }} · {{ m.nombre }} · {{ m.tipo }} de {{ m.cantidad }}</div>
+      <div class="movimiento">{{ m.fecha }} · {{ m.nombre }} · {{ m.tipo }} de {{ m.cantidad }}</div>
     {% else %}
       <div class="sub">Todavía no hay movimientos.</div>
     {% endfor %}

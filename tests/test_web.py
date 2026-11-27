@@ -86,7 +86,7 @@ def test_entrada_invalida_muestra_error_y_no_cambia_el_stock(cliente):
     )
     texto = respuesta.get_data(as_text=True)
     assert "La cantidad debe ser un entero mayor que cero." in texto
-    assert "Arroz</td><td>5</td>" in texto
+    assert "Arroz</td>\n            <td>$ 0</td>\n            <td>5</td>" in texto
     assert "Todavía no hay movimientos." in texto
 
 
@@ -99,7 +99,7 @@ def test_entrada_producto_inexistente_muestra_error_y_no_registra_movimiento(cli
     )
     texto = respuesta.get_data(as_text=True)
     assert "El producto no existe o no es válido." in texto
-    assert "Arroz</td><td>5</td>" in texto
+    assert "Arroz</td>\n            <td>$ 0</td>\n            <td>5</td>" in texto
     assert "Todavía no hay movimientos." in texto
 
 
@@ -139,7 +139,50 @@ def test_cada_fila_tiene_una_sola_casilla_de_cantidad(cliente):
     filas = cuerpo_tabla.split("<tr ")[1:]
     assert len(filas) == 2
     for fila in filas:
-        assert fila.count("<form") == 1
         assert fila.count('name="cantidad"') == 1
         assert 'formaction="/salida"' in fila
         assert 'formaction="/entrada"' in fila
+
+
+def test_editar_desde_pantalla_cambia_nombre_y_precio_formateado(cliente):
+    _crear(cliente, "Café", 10, 2)
+    respuesta = cliente.post(
+        "/producto/1/editar",
+        data={"nombre": "Café especial", "stock_minimo": 3, "precio": 12500},
+        follow_redirects=True,
+    )
+    texto = respuesta.get_data(as_text=True)
+    assert "Producto actualizado." in texto
+    assert "Café especial" in texto
+    assert "$ 12.500" in texto
+
+
+def test_eliminar_oculta_producto_y_ver_desactivados_lo_muestra(cliente):
+    _crear(cliente, "Panela", 8, 2)
+    respuesta = cliente.post(
+        "/producto/1/estado",
+        data={"accion": "desactivar"},
+        follow_redirects=True,
+    )
+    texto_activos = respuesta.get_data(as_text=True)
+    assert "Panela" not in texto_activos
+
+    texto_todos = cliente.get("/?ver_desactivados=1").get_data(as_text=True)
+    assert "Panela" in texto_todos
+    assert "Reactivar" in texto_todos
+
+
+def test_producto_nuevo_con_precio_muestra_formato_colombiano(cliente):
+    respuesta = cliente.post(
+        "/producto",
+        data={
+            "nombre": "Arroz",
+            "cantidad_actual": 10,
+            "stock_minimo": 2,
+            "precio": 3500,
+        },
+        follow_redirects=True,
+    )
+    texto = respuesta.get_data(as_text=True)
+    assert "Producto creado." in texto
+    assert "$ 3.500" in texto
