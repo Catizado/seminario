@@ -36,3 +36,10 @@ Cada mutación se aplicó por separado sobre `app/almacen.py`, se ejecutó
 | (c) Cambiar `valor >= 0` por `valor > 0` (rechaza `0` en `stock_minimo` y `precio`) | `app/almacen.py:45` | 18 failed, 86 passed | 3 en `tests/test_edicion_productos.py` (`test_editar_producto_admite_minimo_y_precio_cero[0-3000]`, `[2-0]`, `[0-0]`) y 15 en `tests/test_web.py` (`test_producto_nuevo_aparece_en_la_pantalla`, `test_salida_descuenta_y_deja_el_movimiento`, `test_salida_invalida_muestra_error_y_no_cambia_el_stock[10-11-No hay suficientes existencias]`, `[10-0-mayor que cero]`, `[10-abc-mayor que cero]`, `test_producto_con_existencias_en_el_minimo_se_marca_como_bajo`, `test_entrada_suma_y_deja_el_movimiento`, `test_entrada_invalida_muestra_error_y_no_cambia_el_stock`, `test_entrada_producto_inexistente_muestra_error_y_no_registra_movimiento`, `test_producto_en_minimo_deja_de_marcarse_al_recibir_una_unidad`, `test_subtitulo_usa_singular_solo_para_un_producto[nombres1-1 producto · 0 por debajo del mínimo]`, `[nombres2-2 productos · 0 por debajo del mínimo]`, `test_cada_fila_tiene_una_sola_casilla_de_cantidad`, `test_editar_desde_pantalla_cambia_nombre_y_precio_formateado`, `test_eliminar_oculta_producto_y_ver_desactivados_lo_muestra`) |
 | (d) No rechazar productos inactivos en `_registrar_movimiento` (afecta `salida_de_producto` en `app/almacen.py:146`) | `app/almacen.py:129-130` | 1 failed, 103 passed | `tests/test_edicion_productos.py::test_entrada_y_salida_sobre_producto_inactivo_fallan_sin_cambios` |
 | (e) Quitar `'localtime'` en `ultimos_movimientos` (`SELECT m.fecha, ...`) | `app/almacen.py:156` | 104 passed | Ninguna (la hora local se verifica manualmente en pantalla; sin aserción automatizada) |
+
+## Seguimiento de la mutación (e)
+
+El hueco quedó cubierto con `tests/test_hora_local.py`: inserta un movimiento con
+fecha UTC `2026-01-15 15:00:00` y espera `2026-01-15 10:00:00` (UTC-5, escrito a
+mano). Repetida la mutación (e), el resultado real fue `1 failed, 104 passed`; con
+el código restaurado, `105 passed`.
