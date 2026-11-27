@@ -185,14 +185,32 @@ Asistente usado: Claude (Anthropic), modo chat; en la semana 6 también se usó 
 - **Decisión:** Aceptada
 - **Por qué:** permite demostrar la app sin internet con datos realistas y deja documentadas la estructura real y la elección tecnológica.
 - **Verificación:** `pytest -v tests/test_demo.py` pasó 2 de 2 pruebas (carga inicial y no duplicación) y `pytest -q` pasó las 104 pruebas del proyecto.
-- **Commit relacionado:** En rama `edicion-precios` (pendiente de commit al redactar la entrada)
+- **Commit relacionado:** Agrega demo, documentacion, bitacora y registro de pruebas (`1463536`, rama `edicion-precios`)
+
+### Entrada 21
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:** cerrar los pendientes de la entrega final: CI en GitHub Actions, prueba de hora local, `docs/`, licencia MIT y README. Mi asistente del editor se quedó sin cuota (Antigravity, «Model quota reached») después de reportar que `ruff check .` daba 13 avisos; terminé el trabajo con Claude en modo chat. Los avisos eran 11 `E501` (7 en `app/` y 4 en pruebas), 1 `S608` y 1 `S105`.
+- **Decisión:** Aceptada con cambios
+- **Por qué:** acepté dividir las líneas largas y quitar el f-string de la consulta de `listar_productos` (dos consultas completas, mismo orden y filtro), y cambié la `SECRET_KEY` fija por `os.environ.get("SECRET_KEY") or secrets.token_hex(16)`, porque solo firma mensajes flash locales. En vez de editar pruebas existentes, agregué `E501` a las reglas de `**/test_*.py` en `pyproject.toml`. La IA documentó `docs/` solo con lo que ya estaba en el repositorio y dejó [COMPLETAR] donde falta el documento original; esos puntos debo llenarlos yo.
+- **Verificación:** `pytest -q` dio 104 pasando tras los arreglos de `ruff`, y 105 con `tests/test_hora_local.py`. Quité `'localtime'` de `ultimos_movimientos` y la prueba nueva falló (`1 failed, 104 passed`); restauré el código y volvieron a pasar las 105. `git diff` no toca ninguna prueba existente.
+- **Commit relacionado:** rama `entrega-final` (hashes al hacer commit)
+
+### Entrada 22
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:** a partir del repositorio, la bitácora y la rúbrica, redactar el informe final en PDF y las 8 diapositivas de la sustentación.
+- **Decisión:** Aceptada con cambios
+- **Por qué:** el informe y las diapositivas salen de mis evidencias reales. La IA marcó como PENDIENTE lo que no existía (CI, `docs/`, licencia) en lugar de inventarlo, y yo lo cerré en la entrada 21. Debo revisar cada afirmación, sobre todo el caso D, donde la IA infirió cómo detecté el defecto de la hora.
+- **Verificación:** reejecuté `pytest` (104 pasaron antes de la entrada 21), reproduje el fallo de `registrar_salida` contra `11576c8` (`TypeError`, `KeyError` y existencias `3.5`) y comparé cada hash con `git log`.
+- **Commit relacionado:** rama `entrega-final`
 
 ## Resumen
 
 | Decisión | Cantidad |
 |---|---|
 | Aceptadas | 10 |
-| Aceptadas con cambios | 7 |
+| Aceptadas con cambios | 9 |
 | Rechazadas | 3 |
 
 ## Errores que atraparon las pruebas

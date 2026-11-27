@@ -122,7 +122,8 @@ Con el entorno virtual activado, ejecuta:
 pytest -v
 ```
 
-Actualmente pasan 104 pruebas (`pytest -q`).
+Actualmente pasan 105 pruebas (`pytest -q`). El mismo control (`ruff check .` y
+`pytest -q`) corre en GitHub Actions: `.github/workflows/ci.yml`.
 
 ## 6. Estructura
 
@@ -142,10 +143,19 @@ tests/
   test_abuso_producto.py
   test_demo.py
   test_edicion_productos.py
+  test_hora_local.py
   test_registrar_entrada.py
   test_registrar_salida.py
   test_reglas_semana7.py
   test_web.py
+.github/
+  workflows/
+    ci.yml
+docs/
+  requisitos.md
+  adr-001-arquitectura.md
+  guia_despliegue.md
+  plan_operacion.md
 requirements.txt
 pytest.ini
 pyproject.toml
@@ -154,6 +164,9 @@ pyproject.toml
 bitacora_ia.md
 registro_pruebas.md
 registro_pruebas_entradas.md
+registro_pruebas_edicion.md
+revision_seguridad.md
+LICENSE
 README.md
 ```
 
@@ -168,6 +181,8 @@ internet estable y con un solo desarrollador.
 
 ## 8. Uso de IA
 
+Documentación del proyecto en `docs/` (requisitos, ADR-001, despliegue y operación).
+
 Las interacciones y decisiones de uso de IA están registradas en
 `bitacora_ia.md`.
 
@@ -176,4 +191,4 @@ Las interacciones y decisiones de uso de IA están registradas en
 - **Autor:** Emanuel Catizado Artunduaga.
 - **Institución:** Fundación Escuela Tecnológica de Neiva.
 - **Docente:** Jorge Trujillo.
-- **Licencia:** este repositorio no especifica una licencia.
+- **Licencia:** MIT (ver `LICENSE`).
