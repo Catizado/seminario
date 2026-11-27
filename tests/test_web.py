@@ -112,5 +112,34 @@ def test_producto_en_minimo_deja_de_marcarse_al_recibir_una_unidad(cliente):
     )
     texto = respuesta.get_data(as_text=True)
     assert "Entrada registrada. Ahora hay 6 unidades." in texto
-    assert "1 productos · 0 por debajo del mínimo" in texto
+    assert "1 producto · 0 por debajo del mínimo" in texto
     assert "Bajo mínimo" not in texto
+
+
+@pytest.mark.parametrize(
+    "nombres, esperado",
+    [
+        ([], "0 productos · 0 por debajo del mínimo"),                  # 0 usa plural
+        (["Arroz"], "1 producto · 0 por debajo del mínimo"),            # 1 usa singular
+        (["Arroz", "Panela"], "2 productos · 0 por debajo del mínimo"),  # 2 usa plural
+    ],
+)
+def test_subtitulo_usa_singular_solo_para_un_producto(cliente, nombres, esperado):
+    for nombre in nombres:
+        _crear(cliente, nombre, 10, 2)
+    texto = cliente.get("/").get_data(as_text=True)
+    assert esperado in texto
+
+
+def test_cada_fila_tiene_una_sola_casilla_de_cantidad(cliente):
+    _crear(cliente, "Arroz", 10, 2)
+    _crear(cliente, "Panela", 8, 2)
+    texto = cliente.get("/").get_data(as_text=True)
+    cuerpo_tabla = texto.split("<tbody>", 1)[1].split("</tbody>", 1)[0]
+    filas = cuerpo_tabla.split("<tr ")[1:]
+    assert len(filas) == 2
+    for fila in filas:
+        assert fila.count("<form") == 1
+        assert fila.count('name="cantidad"') == 1
+        assert 'formaction="/salida"' in fila
+        assert 'formaction="/entrada"' in fila

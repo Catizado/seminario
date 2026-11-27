@@ -33,7 +33,7 @@ h2 { font-size:1.05rem; margin:0 0 10px; }
 <body>
 <main>
   <h1>Inventario del minimercado</h1>
-  <p class="sub">{{ productos|length }} productos · {{ alertas }} por debajo del mínimo</p>
+  <p class="sub">{{ productos|length }} {{ 'producto' if productos|length == 1 else 'productos' }} · {{ alertas }} por debajo del mínimo</p>
 
   {% for categoria, texto in get_flashed_messages(with_categories=true) %}
     <div class="msg {{ categoria }}">{{ texto }}</div>
@@ -65,12 +65,9 @@ h2 { font-size:1.05rem; margin:0 0 10px; }
             <td><form method="post" action="{{ url_for('salida') }}">
               <input type="hidden" name="producto_id" value="{{ p.id }}">
               <input name="cantidad" type="number" min="1" value="1" aria-label="Cantidad">
-              <button>Sacar</button></form>
-              <form method="post" action="{{ url_for('entrada') }}">
-                <input type="hidden" name="producto_id" value="{{ p.id }}">
-                <input name="cantidad" type="number" min="1" value="1" aria-label="Cantidad">
-                <button>Recibir</button>
-              </form></td>
+              <button formaction="{{ url_for('salida') }}">Sacar</button>
+              <button formaction="{{ url_for('entrada') }}">Recibir</button>
+            </form></td>
           </tr>
         {% else %}
           <tr><td colspan="5">No hay productos. Agrega el primero arriba.</td></tr>

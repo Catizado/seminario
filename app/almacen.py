@@ -99,7 +99,8 @@ def entrada_de_producto(conexion, producto_id, cantidad):
 
 def ultimos_movimientos(conexion, limite=8):
     filas = conexion.execute(
-        "SELECT m.fecha, p.nombre, m.tipo, m.cantidad FROM movimientos m "
+        "SELECT datetime(m.fecha, 'localtime') AS fecha, p.nombre, m.tipo, m.cantidad "
+        "FROM movimientos m "
         "JOIN productos p ON p.id = m.producto_id ORDER BY m.id DESC LIMIT ?",
         (limite,),
     ).fetchall()
