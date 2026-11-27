@@ -24,15 +24,15 @@
   los productos creados antes de la migración quedan con `precio = 0` y
   `activo = 1`.
 
-## Mutaciones (por ejecutar manualmente)
+## Mutaciones (ejecutadas)
 
-Aplicar cada mutación por separado sobre `app/almacen.py`, correr `pytest -q`,
-anotar el resultado real y restaurar con `git restore app/almacen.py`.
+Cada mutación se aplicó por separado sobre `app/almacen.py`, se ejecutó
+`pytest -q --tb=no` y se restauró `app/almacen.py` antes de la siguiente.
 
 | Mutación | Archivo y línea real | Resultado real | IDs que fallaron |
 |---|---|---|---|
-| (a) `listar_productos` ya no filtra inactivos (`filtro_activo = ""`) | `app/almacen.py:113` | | |
-| (b) Quitar validación de nombre vacío en `editar_producto` (`nombre_limpio = nombre.strip()`) | `app/almacen.py:81` | | |
-| (c) Cambiar `valor >= 0` por `valor > 0` (rechaza `stock_minimo = 0`) | `app/almacen.py:45` | | |
-| (d) No rechazar productos inactivos en `_registrar_movimiento` (afecta `salida_de_producto` en `app/almacen.py:146`) | `app/almacen.py:129-130` | | |
-| (e) Quitar `'localtime'` en `ultimos_movimientos` (`SELECT m.fecha, ...`) | `app/almacen.py:156` | | |
+| (a) `listar_productos` ya no filtra inactivos (`filtro_activo = ""`) | `app/almacen.py:113` | 2 failed, 102 passed | `tests/test_edicion_productos.py::test_desactivar_oculta_conserva_historial_y_reactivar_devuelve`; `tests/test_web.py::test_eliminar_oculta_producto_y_ver_desactivados_lo_muestra` |
+| (b) Quitar validación de nombre vacío en `editar_producto` (`nombre_limpio = nombre.strip()`) | `app/almacen.py:81` | 2 failed, 102 passed | `tests/test_edicion_productos.py::test_editar_producto_nombre_invalido[]`; `tests/test_edicion_productos.py::test_editar_producto_nombre_invalido[   ]` |
+| (c) Cambiar `valor >= 0` por `valor > 0` (rechaza `0` en `stock_minimo` y `precio`) | `app/almacen.py:45` | 18 failed, 86 passed | 3 en `tests/test_edicion_productos.py` (`test_editar_producto_admite_minimo_y_precio_cero[0-3000]`, `[2-0]`, `[0-0]`) y 15 en `tests/test_web.py` (`test_producto_nuevo_aparece_en_la_pantalla`, `test_salida_descuenta_y_deja_el_movimiento`, `test_salida_invalida_muestra_error_y_no_cambia_el_stock[10-11-No hay suficientes existencias]`, `[10-0-mayor que cero]`, `[10-abc-mayor que cero]`, `test_producto_con_existencias_en_el_minimo_se_marca_como_bajo`, `test_entrada_suma_y_deja_el_movimiento`, `test_entrada_invalida_muestra_error_y_no_cambia_el_stock`, `test_entrada_producto_inexistente_muestra_error_y_no_registra_movimiento`, `test_producto_en_minimo_deja_de_marcarse_al_recibir_una_unidad`, `test_subtitulo_usa_singular_solo_para_un_producto[nombres1-1 producto · 0 por debajo del mínimo]`, `[nombres2-2 productos · 0 por debajo del mínimo]`, `test_cada_fila_tiene_una_sola_casilla_de_cantidad`, `test_editar_desde_pantalla_cambia_nombre_y_precio_formateado`, `test_eliminar_oculta_producto_y_ver_desactivados_lo_muestra`) |
+| (d) No rechazar productos inactivos en `_registrar_movimiento` (afecta `salida_de_producto` en `app/almacen.py:146`) | `app/almacen.py:129-130` | 1 failed, 103 passed | `tests/test_edicion_productos.py::test_entrada_y_salida_sobre_producto_inactivo_fallan_sin_cambios` |
+| (e) Quitar `'localtime'` en `ultimos_movimientos` (`SELECT m.fecha, ...`) | `app/almacen.py:156` | 104 passed | Ninguna (la hora local se verifica manualmente en pantalla; sin aserción automatizada) |
